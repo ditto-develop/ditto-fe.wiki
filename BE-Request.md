@@ -4,7 +4,7 @@
 > **대상**: `ditto-develop/ditto-server`
 > **근거**: 라이브 Swagger(`https://api.ditto.pics/docs`) · BE 위키(Chat / MyPage-Settings / Review-Rematch) · Figma `Ditto` 파일 전 섹션
 > **원본**: [`BE-REQUEST.md`](https://github.com/ditto-develop/ditto-fe/blob/feat/s3-migration/BE-REQUEST.md) (리포지토리가 정본이고, 이 위키 페이지는 사본입니다)
-> **항목 번호**: `A-n`은 FE 내부 배경 문서(`INTEGRATION-TODO.md`, 리포지토리 미포함)의 번호와 대응합니다. 필요하시면 FE에 요청해 주세요.
+> **항목 번호**: `A-n`은 FE 내부 배경 문서(`INTEGRATION-TODO.md`, 리포지토리 미포함)의 번호와 대응합니다.
 
 FE는 `/api/v1` 엔드포인트 41개를 호출하고 그중 **38개가 라이브에 존재**합니다(2026-08-11 대조).
 이 문서는 나머지와, 디자인이 완성됐는데 계약이 없는 기능들을 정리한 것입니다.
@@ -29,7 +29,7 @@ FE는 `/api/v1` 엔드포인트 41개를 호출하고 그중 **38개가 라이�
 
 | # | 항목 | 태그 | 우선 | FE 현재 상태 | 대응 |
 |---|---|---|---|---|---|
-| 1 | 알림 센터 3종 | 개발 | **P0** | 화면 완성, MSW 목업으로만 동작 | `A-1` |
+| 1 | ~~알림 센터 3종~~ **취소** | – | – | **이미 라이브.** FE 연동 작업으로 전환 | `A-1` |
 | 2 | 그룹 투표 6종 | 개발 | **P1** | 컴포넌트 7개 완성, 플래그로 진입점 차단 | `A-2` |
 | 3 | 그룹 채팅 개별 이탈 | 개발 | **P1** | 디자인 3장 완성, 메뉴에서 의도적 제외 | `A-4.6` |
 | 4 | 그룹 "인원 부족 종료" 사유 | 확인 | P1 | `EXPIRED`로 뭉뚱그려 표시 중 | `A-4.5` |
@@ -37,55 +37,52 @@ FE는 `/api/v1` 엔드포인트 41개를 호출하고 그중 **38개가 라이�
 | 6 | 회원가입 누락 필드 2개 | 확장 | P2 | 입력받고 버림 | `A-5` |
 | 7 | 탈퇴 사유 자유 입력 | 확장 | P2 | 입력란 미구현 | `A-9` |
 | 8 | 프로필 수정 가능 범위 | 확인 | P2 | 3개 필드만 편집 가능 | `A-7` |
-| 9 | 알림 보존 기간 | 확인 | P2 | 받은 전건 표시 | `A-1` |
+| 9 | ~~알림 보존 기간~~ **해결** | – | – | 서버가 30일 컷(위키 확인) | `A-1` |
 | 10 | 매칭 히스토리 | 개발 | P3 | 화면 없음(디자인도 없음) | `A-8` |
 | 11 | 어드민 API | 개발 | P3 | 전부 목업 | `A-4` |
 | 12 | 로드맵 항목 일정 | 확인 | P3 | 각각 우회 중 | `A-6` |
 
-**권장 순서**: 4·8·9(확인, 즉답 가능) → 1 → 2 → 3 → 5·6·7 → 10·11
+**권장 순서**: 4·8(확인, 즉답 가능) → 2 → 3 → 5·6·7 → 10·11
+
+> 1번(알림 센터)과 9번(보존 기간)은 **취소**되었습니다. 이미 구현돼 있어 FE가 맞추면 됩니다.
 
 ---
 
-## 1. [개발] 알림 센터 — P0
+## 1. ~~[개발] 알림 센터~~ — **취소 (이미 라이브)**
 
-### 왜
+> **2026-08-18 정정.** BE 위키 [`Frontend-Notification-Guide`](https://github.com/ditto-develop/ditto-server/wiki/Frontend-Notification-Guide)
+> 확인 결과 알림 API는 **이미 구현돼 있습니다.** 이 항목은 BE 요청이 아니라 **FE 연동 작업**입니다.
+> 최초 작성 시 MyPage 가이드의 "미구현" 표기와 커밋 기록만 보고 잘못 판단했습니다. 죄송합니다.
 
-`/notifications` 화면이 **MSW 목업으로만 동작합니다.** 배포 워크플로우에 `NEXT_PUBLIC_API_MOCKING`이 없어 목업이 꺼져 있으므로, staging/prod에서 이 화면은 그냥 비어 있습니다.
-
-BE 위키 MyPage 가이드에도 *"알림 센터(받은 알림 목록·읽음) — 미구현. 설정의 알림 토글과 별개 기능"* 으로 명시돼 있습니다. 알림 **설정** 토글(`GET`/`PATCH /api/v1/users/me/notification-settings`)은 이미 라이브인데, 정작 알림 자체가 없는 상태입니다.
-
-화면(Figma `7.2 알림 센터`)은 이미 완성돼 있습니다 — 필터 4탭, 오늘/지난 소식 구간, 상대 시간 5단계, 개별·전체 읽음, 빈 상태. **API만 뜨면 목업 핸들러만 걷어냅니다.**
-
-### 요청
+라이브 계약(위키 기준):
 
 ```
-GET  /api/v1/notifications
-POST /api/v1/notifications/{id}/read
-POST /api/v1/notifications/read-all
+GET /api/v1/notifications?category=MATCHING|CHAT|SYSTEM&cursor=&size=20   (최근 30일, size max 100)
+GET /api/v1/notifications/unread-count                                    → { count }
+PUT /api/v1/notifications/{id}/read                                       (멱등)
+PUT /api/v1/notifications/read-all                                        → { readCount }
 ```
 
-`GET` 응답 항목 스키마 (FE `NotificationItem`):
+응답 항목: `id` · `type` · `category` · `title` · `body` · `targetId` · `readAt` · `createdAt`,
+목록 래퍼에 `nextCursor`.
 
-```jsonc
-{
-  "id": "string",
-  "type": "MATCH_RESULT | NEW_MESSAGE | GROUP_FORMED | VOTE_RESULT | RATING_REQUEST | REMATCH_SUCCESS | CHAT_CLOSING | APP_UPDATE",
-  "title": "이번 주 매칭 결과가 나왔어요",
-  "body": "나와 답변이 비슷한 사람들을 찾았어요. 지금 확인해 보세요.",
-  "createdAt": "2026-08-18T09:12:00+09:00",   // ISO 8601
-  "read": false,
-  "linkTo": "/matching"                        // 탭 시 이동할 앱 내 경로. 없으면 null
-}
-```
+FE 구현이 이 계약과 어긋나 있어 **FE가 맞춰야 합니다**(BE 작업 없음).
 
-- `type`은 목록 아이콘과 필터 탭(전체/매칭/대화/시스템) 분류에 쓰입니다. **위 8종이 FE가 아는 전부**이며, 모르는 값이 오면 FE가 렌더하지 않습니다. 종류를 늘리실 거면 알려주세요.
-- `linkTo`는 서버가 앱 내 경로를 직접 내려주는 형태를 가정했습니다. 대신 `targetType` + `targetId`로 내려주시면 FE가 경로를 조립해도 됩니다 — 편하신 쪽으로.
-- 정렬은 FE가 `createdAt` 내림차순으로 다시 하므로 순서는 상관없습니다.
-- 읽음 처리는 **`POST`로 제안**합니다(상태 전이라 `PUT`보다 맞다고 봤습니다). BE가 `PUT`을 선호하시면 FE는 한 줄이니 그대로 따르겠습니다.
+| 항목 | 라이브 계약 | FE 현재 |
+|---|---|---|
+| 읽음 처리 | `PUT` | `POST` ← 요구서 초안의 "POST가 맞다"는 판단이 틀렸습니다 |
+| 목록 응답 | `{ notifications: [], nextCursor }` | 배열 직접 |
+| 읽음 필드 | `readAt`(nullable 시각) | `read`(boolean) |
+| 이동 경로 | `targetId` + `type` 조합 | `linkTo`(완성 경로) |
+| 카테고리 필터 | 서버 `category` 파라미터 | 클라이언트 사이드 필터 |
+| 페이징 | `cursor` / `size` | 없음 |
+| 안 읽음 개수 | `unread-count` 전용 API | 목록에서 FE가 계산 |
+| 보존 30일 | 서버가 컷 | FE가 전건 표시 |
 
-### 함께 확인 (→ 9번)
-
-Figma 스펙 표가 알림 목록을 "최근 30일"로 적어 두었습니다. **서버가 30일로 잘라 줄지, 전건을 주고 FE가 자를지** 정해 주세요. 현재 FE는 받은 전건을 그립니다.
+**BE에 확인할 것은 하나뿐입니다**: `type` 값의 전체 목록.
+FE가 아이콘·필터 매핑에 쓰는 8종(`MATCH_RESULT` / `NEW_MESSAGE` / `GROUP_FORMED` / `VOTE_RESULT` /
+`RATING_REQUEST` / `REMATCH_SUCCESS` / `CHAT_CLOSING` / `APP_UPDATE`)과 일치하는지,
+모르는 값이 올 수 있는지 알려주세요. (FE는 모르는 `type`을 렌더하지 않습니다.)
 
 ---
 
@@ -286,9 +283,10 @@ Figma `6.2.4 탈퇴하기_사유선택완료_기타`(node-id=`2741-31829`)는 �
 
 ---
 
-## 9. [확인] 알림 보존 기간 — P2
+## 9. ~~[확인] 알림 보존 기간~~ — **해결 (질문 철회)**
 
-1번에 포함된 항목입니다. Figma 스펙 표가 알림 목록을 "최근 30일"로 정의했는데, **서버가 30일로 잘라 줄지 / 전건을 주고 FE가 자를지** 정해 주세요. 현재 FE는 받은 전건을 오늘·지난 소식 2구간으로 나눠 그립니다.
+BE 위키에 `GET /api/v1/notifications`가 **"최근 30일만 조회됩니다"** 로 명시돼 있습니다.
+서버가 자르는 것으로 확인했으니 FE가 별도로 자르지 않습니다. 회신 불필요합니다.
 
 ---
 
@@ -358,9 +356,7 @@ FE가 `https://api.ditto.pics/docs/openapi.yaml`로 교체해 재생성할 예�
 - [ ] **(3)** 지원 시: 1:1 방 호출 처리 / 이탈 SYSTEM 코드(`USER_LEFT` 재사용 vs 신규) / 이탈자의 방 목록 노출 여부
 - [ ] **(8)** 프로필에서 닉네임·성별·나이·사는 곳·직업을 수정 가능하게 하나요? → 예/아니오, 예면 변경 주기 제한
 - [ ] **(8)** 한 줄 소개는 어느 화면에서 수정하나요?
-- [ ] **(9)** 알림 목록 30일 컷은 서버/FE 중 어디서?
-- [ ] **(1)** 읽음 처리 메서드 `POST` vs `PUT`
-- [ ] **(1)** `linkTo`(완성 경로) vs `targetType`+`targetId`(FE 조립) 중 어느 쪽?
+- [ ] **(1)** 알림 `type` 값의 전체 목록 — FE가 아는 8종이 전부인가요?
 - [ ] **(7)** `leave`의 `reason`을 enum으로 검증하시나요? `reasonDetail` 추가 가능한가요?
 - [ ] **(2)** 투표 생성/마감 STOMP 브로드캐스트 가능 여부, 투표 생성·마감 권한
 - [ ] **(5)** 타인 평가 코멘트 노출이 정책상 가능한가요? 퀴즈 답변 원문은요?
