@@ -225,6 +225,10 @@ Figma `4.2 그룹 채팅_인원 미달`(node-id=`2124-33784`)은 최소 인원 �
 
 `me`는 있는데 `{id}`가 없어 상대 프로필 화면 일부가 비어 있습니다.
 
+> **2026-09-10 추가**: 같은 계열의 **P0** 건이 하나 더 나왔습니다 —
+> `GET /users/{id}/intro-notes` 가 성사 전 403이라 매칭 결과에서 여는 소개노트 화면이
+> 빈 카드로 뜹니다. 별도 페이지로 정리했습니다: [BE-Request-Intro-Notes](BE-Request-Intro-Notes).
+
 ### 5-1. `GET /api/v1/users/{id}/ratings`
 
 - **사용처**: `ProfileDetailModal`, `IntroNoteContainer`, `GroupMemberProfilePage`
