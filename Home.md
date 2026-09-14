@@ -14,6 +14,11 @@
   1건(`GET /users/{id}/intro-notes`). **P0**, 매칭 결과 → 소개노트 화면이 지금 빈 카드로
   뜹니다. 권한 조건 한 줄이라 회신도 체크리스트 5개면 끝납니다.
 
+- **[BE 개발 요청서 — 매칭 후보가 "이번 주 것"인지](BE-Request-Weekly-Matching-Type)** — 그룹 매칭
+  연동(서버 PR #174) 과정에서 나온 2건. 후보 조회가 주차를 안 보고 **타입별 최신 완주 퀴즈셋**을
+  찾아서, 격주 운영이면 매주 반대 타입이 **지난 사이클 후보**를 200으로 내려줍니다.
+  응답에 주차만 넣어 주시면 됩니다. **P1**.
+
 ## 참고
 
 - 리포지토리: [ditto-develop/ditto-fe](https://github.com/ditto-develop/ditto-fe) (개발 브랜치 `feat/s3-migration`)
