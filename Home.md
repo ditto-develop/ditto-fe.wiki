@@ -19,6 +19,10 @@
   찾아서, 격주 운영이면 매주 반대 타입이 **지난 사이클 후보**를 200으로 내려줍니다.
   응답에 주차만 넣어 주시면 됩니다. **P1**.
 
+- **[BE 개발 요청서 — 삭제 API·프로필 수정 필드](BE-Request-Delete-And-Profile-Edit)** — 알림 삭제,
+  완료된 대화방 숨김, 프로필 수정 가능 필드 확장 3건. 삭제 두 건은 FE 가 **기기 로컬 숨김**으로
+  우회해 먼저 냈지만 기기마다 어긋나고, 프로필 수정은 받아 줄 필드가 없어 화면을 못 냈습니다. **P2**.
+
 ## 참고
 
 - 리포지토리: [ditto-develop/ditto-fe](https://github.com/ditto-develop/ditto-fe) (개발 브랜치 `feat/s3-migration`)
