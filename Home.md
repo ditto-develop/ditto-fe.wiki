@@ -29,6 +29,11 @@
   (`quiz-progress/quiz-sets/{id}` 가 활성 퀴즈셋만 허용). FE 는 이 계약대로 만들어 **테스터 모드 뒤에 숨겨**
   두었습니다. **P1**.
 
+- **[BE 개발 요청서 — IMP-2 시크릿 매칭 FE 연동](BE-Request-Secret-Matching)** — 금·토 20:00 1:1 추가 라운드
+  (서버 #378·#380·#382)의 화면에 필요한 4건 + 확인 6건. 홈 상태 API(`state`·이번 주 1:1 셋 ID·다음 라운드 시각),
+  1:1 후보 `candidateOrigin`, 성사(서로 수락) 알림·목요일 `NO_MATCH` 문구, 늦게 완주한 회원의 기록 통계(겹친 사람·소수 의견이
+  0 으로 나옴). FE 는 계약대로 만들어 **`SECRET_MATCHING` 플래그 뒤에** 두었고, 서버가 플래그를 켜면 같이 열립니다. **P1**.
+
 ## 참고
 
 - 리포지토리: [ditto-develop/ditto-fe](https://github.com/ditto-develop/ditto-fe) (개발 브랜치 `feat/s3-migration`)
