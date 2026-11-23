@@ -34,6 +34,11 @@
   1:1 후보 `candidateOrigin`, 성사(서로 수락) 알림·목요일 `NO_MATCH` 문구, 늦게 완주한 회원의 기록 통계(겹친 사람·소수 의견이
   0 으로 나옴). FE 는 계약대로 만들어 **`SECRET_MATCHING` 플래그 뒤에** 두었고, 서버가 플래그를 켜면 같이 열립니다. **P1**.
 
+- **[BE 개발 요청서 — 앱 로그아웃 (refresh 토큰 회전)](BE-Request-Refresh-Rotation)** — 앱에서 가끔 나갔다 들어오면
+  로그인이 풀리는 문제. refresh 때마다 토큰이 바뀌고 옛 토큰은 30초만 받아 주는데, 기기가 새 쿠키를 잃으면 다음 실행이
+  옛 쿠키로 `2002` 를 받습니다(ADR 0034 의 미해결 "후속"). FE 로 막을 수 있는 경로는 막았고, 남은 경로를 위한 회전 규칙
+  변경 1건 + 거부 로그 보강 1건, 확인 2건. FE 작업은 없습니다. **P1**.
+
 ## 참고
 
 - 리포지토리: [ditto-develop/ditto-fe](https://github.com/ditto-develop/ditto-fe) (개발 브랜치 `feat/s3-migration`)
